@@ -242,14 +242,28 @@ function draw() {
   if (!teaser) for (const k in ISLES) {
     const I = ISLES[k], known = reached(k), seen = I.all.filter(i => rise[i] > .5 && tile[i]); if (!seen.length) continue;
     const X = sx(seen.reduce((t, i) => t + P[i].x, 0) / seen.length), Y = sy(Math.max(...seen.map(i => P[i].y + P[i].r))) + 20;
-    g.font = known ? `800 ${Math.max(14, Math.min(24, 19 * z))}px "Alegreya Sans", sans-serif` : `italic 400 ${Math.max(22, Math.min(34, 28 * z))}px "IM Fell English", Georgia, serif`;
+    if (known) { scroll(I.name, X, Y, Math.max(13, Math.min(22, 18 * z))); continue; }
+    g.font = `italic 400 ${Math.max(22, Math.min(34, 28 * z))}px "IM Fell English", Georgia, serif`;
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(223,236,239,.9)'; g.fillStyle = INK;
-    const text = known ? I.name : '?'; g.strokeText(text, X, Y); g.fillText(text, X, Y);
+    g.strokeText('?', X, Y); g.fillText('?', X, Y);
   }
   if (ship) vessel(ship, z); else if (!teaser && here >= 0 && z > .5) { const i = travelling ? bound : here; vessel({ ...ports[i], flip: Math.sign(P[i].x - ports[i].x) || 1 }, z); }   // moored
   if (boat) { g.fillStyle = GUIDE; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(sx(boat.x), sy(boat.y), 9, 0, 7); g.stroke(); g.fill(); }
 }
 
+/* an island's name on a strip of parchment, rolled at both ends */
+function scroll(text, X, Y, n) {
+  g.font = `800 ${n}px "Alegreya Sans", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = g.measureText(text).width / 2 + n * .55, h = n * .78, r = n * .24;
+  g.fillStyle = '#f6efd9'; g.strokeStyle = INK; g.lineWidth = 1.3;
+  g.fillRect(X - w, Y - h, w * 2, h * 2); g.beginPath(); for (const y of [Y - h, Y + h]) { g.moveTo(X - w, y); g.lineTo(X + w, y); } g.stroke();
+  for (const x of [X - w, X + w]) {
+    const t = Y - h - n * .14, b = Y + h + n * .14;
+    g.beginPath(); g.ellipse(x, t, r, r * .5, 0, Math.PI, 0); g.ellipse(x, b, r, r * .5, 0, 0, Math.PI); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(x, t, r, r * .5, 0, 0, Math.PI); g.stroke();
+  }
+  g.fillStyle = INK; g.fillText(text, X, Y + n * .04);
+}
 /* the compass rose, with its bearings running out across the whole sea as on a portolan chart */
 function rose(z) {
   const X = sx(ROSE.x), Y = sy(ROSE.y), R = ROSE.r * z, far = 2400 * z;
@@ -345,9 +359,9 @@ const overview = opt => { const z = wideZ(); fly(W / 2, H / 2 + 22 / z, z, opt);
 let bound = -1, travelling = false, news = '';   // news waits until the card is closed, so it isn't hidden behind it
 function arrive(i) {
   travelling = false; boat = ship = null;
-  const first = !visited.has(i), newIsle = !reached(P[i].island); here = i; visited.add(i);
+  const first = !visited.has(i); here = i; visited.add(i);
   if (first && visited.size === P.length) news = 'You have seen the whole map';
-  save(); tally(); wake(); openSheet(i, newIsle);
+  save(); tally(); wake(); openSheet(i);
 }
 function travel(i) {
   if (travelling) return;
@@ -371,24 +385,24 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
 const ext = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`;
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>';
 
-function openSheet(i, newIsle) {
+function openSheet(i) {
   const p = P[i], el = $('sheet');
   el.style.setProperty('--land', p.mean);
-  $('sCover').src = `art/${p.id}.jpg`; $('sCover').alt = `Cover of ${p.album}`;
-  $('sAlbum').textContent = p.album; $('sArtist').textContent = p.artist;
-  $('sIsle').textContent = newIsle ? `Land ho! ${ISLES[p.island].name}` : ISLES[p.island].name;
-  $('sVibe').textContent = ISLES[p.island].vibe || '';
+  const isleName = ISLES[p.island].name, album = p.album.replace(/ - EP$/, '');
+  $('sIsle').textContent = isleName; $('sVibe').textContent = ISLES[p.island].vibe || '';
+  $('sAlbum').innerHTML = `<b>${esc(album)}</b> by ${esc(p.artist)} is on ${esc(isleName)}.`;
   $('sNote').textContent = p.note || ''; $('sNote').hidden = !p.note;
-  const v = $('sVideo'); v.innerHTML = ''; v.hidden = $('hVideo').hidden = !p.yt;
+  /* the cover is the play button; the video takes its place once you press it */
+  const v = $('sVideo'), cover = `<img src="art/${p.id}.jpg" alt="Cover of ${esc(p.album)}" width="132" height="132">`; v.innerHTML = p.yt ? '' : cover;
   if (p.yt) {
-    const b = document.createElement('button'); b.style.backgroundImage = `url(https://i.ytimg.com/vi/${p.yt}/hqdefault.jpg)`;
-    b.innerHTML = `<span>${PLAY}${esc(p.song)}</span>`; b.setAttribute('aria-label', `Play ${p.song}`);
-    b.onclick = () => { v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${p.yt}?autoplay=1&playsinline=1&rel=0" title="${esc(p.song)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; };
+    const b = document.createElement('button');
+    b.innerHTML = `<span class="sleeve">${cover}<i>${PLAY}</i></span><span><b>Favorite track: click to play</b><em>${esc(p.song)}</em></span>`;
+    b.onclick = () => { v.innerHTML = `<p><b>Favorite track:</b> ${esc(p.song)}</p><iframe src="https://www.youtube-nocookie.com/embed/${p.yt}?autoplay=1&playsinline=1&rel=0" title="${esc(p.song)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; };
     v.append(b);
   }
   $('sLinks').innerHTML = [p.bandcamp && ext(p.bandcamp, 'Support the artist on Bandcamp').replace('<a ', '<a class="support" '), p.apple && ext(p.apple, 'Apple Music'), ext(p.spotify || `https://open.spotify.com/search/${encodeURIComponent(p.artist + ' ' + p.album.replace(/ - EP$/, ''))}`, 'Spotify'), p.yt && ext(`https://www.youtube.com/watch?v=${p.yt}`, 'YouTube')].filter(Boolean).join('');
-  /* where to next. The two handiest moves sit at the top of the card: the nearest thing you have
-     not seen on this island, and the nearest other island with something left on it */
+  /* where to next. The two handiest moves: the nearest thing you have not seen on this island, and
+     the nearest other island with something left on it. On a phone they stay at the foot of the card */
   const go = (j, text, small, pic) => {
     const b = document.createElement('button'), turn = Math.atan2(P[j].y - p.y, P[j].x - p.x) * 180 / Math.PI;
     b.innerHTML = `${pic ? `<img src="thumb/${P[pic - 1].id}.jpg" alt="">` : `<i aria-hidden="true"><svg viewBox="0 0 24 24" style="transform:rotate(${turn}deg)"><path d="M3 12h17M13 5l7 7-7 7"/></svg></i>`}<span><b>${esc(text)}</b><small>${esc(small)}</small></span>`;
@@ -402,11 +416,27 @@ function openSheet(i, newIsle) {
   $('sQuick').replaceChildren(...(first < 0 ? [] : [go(...spot(first), 'On this island')]), ...quick.map(q => go(...isle(q), 'Set sail')));
   const fill = (id, head, rows) => { $(id).replaceChildren(...rows.map(b => { const li = document.createElement('li'); li.append(b); return li; })); $(head).hidden = !rows.length; };
   fill('sNext', 'hShore', ashore.map(j => go(...spot(j), seen(j) ? P[j].artist : bearing(p, P[j]), seen(j) ? j + 1 : 0)));
-  fill('sSail', 'hSail', away.sort(([, x], [, y]) => d2(p, P[x]) - d2(p, P[y])).map(([k, j]) => go(...isle([k, j]), `${bearing(p, P[j])}${reached(k) ? `, ${ISLES[k].all.length - left(k)} of ${ISLES[k].all.length} found` : ''}`, reached(k) ? ISLES[k].all.find(seen) + 1 : 0)));
+  $('hShore').textContent = `Also on ${isleName}`;
+  /* the compass: in each of the eight directions, the nearest island, those with something left first */
+  const heads = {};
+  Object.keys(ISLES).filter(k => k !== p.island).map(k => [k, landing(i, k)]).sort(([a, x], [b, y]) => !left(a) - !left(b) || d2(p, P[x]) - d2(p, P[y])).forEach(([k, j]) => { heads[octant(p, P[j])] ??= [k, j]; });
+  $('sSail').innerHTML = needle(heads);
+  POINTS.forEach((name, o) => {
+    if (!heads[o]) return;
+    const [k, j] = heads[o], b = document.createElement('button'); b.className = name;
+    b.innerHTML = `<b>${esc(reached(k) ? ISLES[k].name : 'Mystery island')}</b><small>${reached(k) ? `${ISLES[k].all.length - left(k)} of ${ISLES[k].all.length} found` : 'Unexplored'}</small>`;
+    b.setAttribute('aria-label', `Sail ${name} to ${reached(k) ? ISLES[k].name : 'a mystery island'}`); b.onclick = () => travel(j); $('sSail').append(b);
+  });
   el.scrollTop = 0; el.inert = false; el.classList.add('open'); $('dock').hidden = true;
   el.focus({ preventScroll: true });
 }
-const bearing = (a, b) => 'Heading ' + ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast'][(Math.round(Math.atan2(b.y - a.y, b.x - a.x) / (Math.PI / 4)) + 8) % 8];
+const POINTS = ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast'];
+const octant = (a, b) => (Math.round(Math.atan2(b.y - a.y, b.x - a.x) / (Math.PI / 4)) + 8) % 8;
+const bearing = (a, b) => 'Heading ' + POINTS[octant(a, b)];
+/* the same rose as on the map; its points turn magenta where there is an island to sail to */
+const needle = heads => `<svg viewBox="-84 -84 168 168" aria-hidden="true"><circle r="54"/><circle r="50"/>${[1, 3, 5, 7, 0, 2, 4, 6].map(o => {
+  const len = o % 2 ? 60 : 68, w = o % 2 ? 9 : 12, on = heads[o] ? 'on' : '';
+  return `<g transform="rotate(${o * 45 + 90})" class="${on}"><path class="dark" d="M0 0L${-w} ${-w * 1.15}L0 ${-len}Z"/><path d="M0 0L${w} ${-w * 1.15}L0 ${-len}Z"/></g>`; }).join('')}<circle r="4"/><text y="-71">N</text></svg>`;
 function closeSheet(dock = true) {
   const el = $('sheet'); if (!el.classList.contains('open')) { if (dock) $('dock').hidden = false; return; }
   el.classList.remove('open'); el.inert = true; $('sVideo').innerHTML = ''; $('dock').hidden = !dock;
@@ -446,12 +476,8 @@ function tap(x, y) {
 }
 
 /* ---- the plain list, for anyone who would rather not sail ---- */
-function showPlaylists(id) {
-  const links = [playlists.apple && ext(playlists.apple, 'Apple Music'), playlists.spotify && ext(playlists.spotify, 'Spotify')].filter(Boolean).join('');
-  $(id).innerHTML = `<strong>The whole year as a playlist</strong>${links || '<p>Apple Music and Spotify playlist links go here.</p>'}`;
-}
 function openMenu() {
-  showPlaylists('playlists');
+  $('playlists').innerHTML = [['apple', 'Apple Music'], ['spotify', 'Spotify']].filter(([k]) => playlists[k]).map(([k, name]) => ext(playlists[k], name).replace('<a ', '<a class="plain" ')).join('');
   const ul = $('all'); ul.innerHTML = '';
   P.map((p, i) => i).sort((a, b) => P[a].artist.localeCompare(P[b].artist)).forEach(i => {
     const p = P[i], li = document.createElement('li'), b = document.createElement('button');
@@ -469,17 +495,27 @@ $('worldBtn').onclick = () => {
 };
 $('closeBtn').onclick = () => closeSheet();
 $('driftBtn').onclick = drift;
-$('listBtn').onclick = () => { showPlaylists('playlists2'); $('lists').showModal(); };
+$('listBtn').onclick = () => {
+  const player = (href, name, src, h) => href ? `<p>${ext(href, `Add to ${name}`).replace('<a ', '<a class="plain" ')}</p><iframe src="${esc(src)}" height="${h}" title="${name} playlist" allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"></iframe>` : '';
+  $('players').innerHTML = player(playlists.apple, 'Apple Music', playlists.apple.replace('//music.', '//embed.music.'), 450) + player(playlists.spotify, 'Spotify', playlists.spotify.replace('.com/', '.com/embed/'), 420);
+  $('lists').showModal(); $('lists').scrollTop = 0;
+};
+$('lists').addEventListener('close', () => { $('players').innerHTML = ''; });   // stops the music
 $('exploreBtn').onclick = () => { leaveIntro(); $('dock').hidden = false; overview(); say('Sail anywhere you like, or drift'); };
-$('revealBtn').onclick = () => { leaveIntro(); P.forEach((_, i) => visited.add(i)); save(); tally(); $('menu').close(); closeSheet(); overview(); };
-$('resetBtn').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+/* asks once more before forgetting where you have been */
+let sure = 0;
+$('resetBtn').onclick = () => {
+  const b = $('resetBtn'), calmDown = () => { sure = 0; b.textContent = 'Start over'; };
+  if (!sure && visited.size) { b.textContent = 'Tap again to erase your voyage'; sure = setTimeout(calmDown, 4000); return; }
+  try { localStorage.removeItem(KEY); } catch (e) {} location.reload();
+};
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('menu').open && $('sheet').classList.contains('open')) closeSheet(); });
 
 /* ---- start ---- */
 function size() { vw = innerWidth; vh = innerHeight; dpr = Math.min(2, devicePixelRatio || 1); cv.width = vw * dpr; cv.height = vh * dpr; bounds(); wake(); }
 addEventListener('resize', size);
 $('title').textContent = title; $('year').textContent = year; document.title = `${title} ${year}`;
-$('lede').textContent = `An unranked voyage of my favorite music releases of ${year}`;
+$('lede').textContent = `An unranked voyage of my favorite music releases of ${year}. Set sail!`;
 size(); tally();
 if (visited.size) { leaveIntro(); $('dock').hidden = false; cam.z = 1; if (here >= 0) { cam.x = P[here].x; cam.y = P[here].y; } bounds(); }
 else {

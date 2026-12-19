@@ -16,14 +16,17 @@
 <link rel="icon" type="image/png" href="sea/whale.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,800;1,400;1,500&family=IM+Fell+English:ital@1&display=swap">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <canvas id="chart" aria-hidden="true"></canvas>
 
 <header class="top" id="top" hidden>
-  <button id="menuBtn" class="chip">All records</button>
-  <button id="worldBtn" class="chip">Known world</button>
+  <div class="stack">
+    <button id="menuBtn" class="chip">All records</button>
+    <button id="worldBtn" class="chip">Known world</button>
+    <button id="resetBtn" class="chip quiet">Start over</button>
+  </div>
   <span id="count" class="count" role="status"></span>
 </header>
 
@@ -43,45 +46,36 @@
 
 <section class="sheet" id="sheet" aria-labelledby="sAlbum" tabindex="-1" inert>
   <div class="helm">
-    <p class="isle" id="sIsle"></p>
+    <h2 class="isle">Current Island: <b class="scroll" id="sIsle"></b></h2>
     <button class="shut" id="closeBtn" aria-label="Back to the map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <p class="vibe" id="sVibe"></p>
-    <nav class="quick" id="sQuick" aria-label="Where to next"></nav>
   </div>
-  <div class="head">
-    <img id="sCover" alt="" width="112" height="112">
-    <div>
-      <h2 id="sAlbum"></h2>
-      <p id="sArtist"></p>
-    </div>
-  </div>
+  <p class="where" id="sAlbum"></p>
   <p class="note" id="sNote"></p>
-  <h3 class="play" id="hVideo">Favorite track: click to play</h3>
-  <div class="video" id="sVideo"></div>
+  <div class="track" id="sVideo"></div>
   <p class="links" id="sLinks"></p>
-  <h3 id="hShore">Also on this island</h3>
+  <nav class="quick" id="sQuick" aria-label="Where to next"></nav>
+  <h3 id="hShore"></h3>
   <ul class="next" id="sNext"></ul>
   <h3 id="hSail">Sail further</h3>
-  <ul class="next" id="sSail"></ul>
+  <div class="compass" id="sSail"></div>
 </section>
 
 <dialog id="menu" aria-label="All records">
   <form method="dialog"><button class="close">Back to the map</button></form>
-  <div class="playlists" id="playlists"></div>
+  <h2>Add the full playlist with a link below:</h2>
+  <p class="actions" id="playlists"></p>
+  <h2>Albums included:</h2>
   <ul class="all" id="all"></ul>
-  <div class="tools">
-    <button class="plain" id="revealBtn">Show the whole map</button>
-    <button class="plain" id="resetBtn">Start over</button>
-  </div>
 </dialog>
 
-<dialog id="lists" class="small" aria-label="Playlist">
-  <div class="playlists" id="playlists2"></div>
-  <form method="dialog"><button class="plain">Back</button></form>
+<dialog id="lists" aria-label="Playlist">
+  <form method="dialog"><button class="close">Back</button></form>
+  <div id="players"></div>
 </dialog>
 
 <noscript>This map needs JavaScript.</noscript>
-<script src="data.js?v=12"></script>
-<script src="map.js?v=12"></script>
+<script src="data.js?v=13"></script>
+<script src="map.js?v=13"></script>
 </body>
 </html>
