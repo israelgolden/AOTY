@@ -96,7 +96,7 @@ dialog.small { width: min(calc(100% - 2.5rem), 24rem); height: auto; border: 1.5
 dialog.small .playlists { margin-top: 0; }
 .vibe { grid-column: 1 / -1; color: var(--soft); font-style: italic; line-height: 1.2; margin: -.45rem 0 .6rem; }
 .links .support { flex-basis: 100%; justify-content: center; max-width: 36rem; margin-top: .4rem; border: 1.5px solid var(--guide); border-radius: 6px; font-weight: 800; text-decoration: none; }
-.head + .note[hidden] + .video { margin-top: 1.1rem; }
+.play { margin: 1.1rem 0 .4rem; }
 .top { gap: 8px; }
 .top .chip { padding: 0 .85rem; white-space: nowrap; }
 .top .count { margin-left: auto; white-space: nowrap; }

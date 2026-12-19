@@ -379,7 +379,7 @@ function openSheet(i, newIsle) {
   $('sIsle').textContent = newIsle ? `Land ho! ${ISLES[p.island].name}` : ISLES[p.island].name;
   $('sVibe').textContent = ISLES[p.island].vibe || '';
   $('sNote').textContent = p.note || ''; $('sNote').hidden = !p.note;
-  const v = $('sVideo'); v.innerHTML = ''; v.hidden = !p.yt;
+  const v = $('sVideo'); v.innerHTML = ''; v.hidden = $('hVideo').hidden = !p.yt;
   if (p.yt) {
     const b = document.createElement('button'); b.style.backgroundImage = `url(https://i.ytimg.com/vi/${p.yt}/hqdefault.jpg)`;
     b.innerHTML = `<span>${PLAY}${esc(p.song)}</span>`; b.setAttribute('aria-label', `Play ${p.song}`);
