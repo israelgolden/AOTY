@@ -114,8 +114,18 @@ const SEA = {
   fang: [158, .9, 'The English whale, thirty ells long'],
   spout: [112, .93, 'Gentle and tame. Defends fishermen against other whales'],
   horse: [150, .92, 'The sea horse. Gives fishermen a terrible fright'],
+  gulper: [300, .93, 'A hundred and thirty ells long, and not a tooth in its head'],
+  hog: [300, .9, 'The sea hog, with spare eyes along its side'],
+  collar: [250, .86, 'Can swallow a seal in a single bite'],
+  cow: [270, .95, 'The sea cow. Comes ashore now and then to graze'],
+  seal: [230, .88, 'Sleeps twelve hours at a time, hanging from a rock by its teeth'],
   ship: [66, .95, ''] };
-for (const k in SEA) { const im = new Image(); im.onload = () => wake(); im.src = `sea/${k}.png?v=5`; SEA[k].push(im); }
+for (const k in SEA) { const im = new Image(); im.onload = () => wake(); SEA[k].push(im); }
+/* the open sea either side of the islands, which only a wide screen can see, and the creatures that
+   surface there a few at a time (kind, place, size against the one above, facing) */
+const MARGIN = [['collar', -1060, 260, 1, 1], ['gulper', -330, 270, 1, 1], ['horse', -1040, 760, 2.1, 1], ['hog', -440, 800, 1, 1], ['seal', -215, 1290, 1, -1], ['fang', -900, 1290, 1.9, 1],
+  ['cow', 1270, 360, 1, 1], ['skate', 1260, 1110, 1.7, -1], ['tower', 1590, 900, 2, 1], ['boar', 1850, 420, 1.8, -1], ['spout', 1900, 1180, 2.2, -1], ['whale', -700, 500, 2, 1], ['narwhal', 1330, 720, 1.6, -1]].map(([kind, x, y, s, flip], i) => ({ kind, x, y, s, flip, up: 0, until: 0, beat: i * 1.3 }));
+const fetchSea = () => { for (const k in SEA) { const im = SEA[k][3]; if (!im.src && (k === 'ship' || beasts.some(b => b.kind === k) || wide())) im.src = `sea/${k}.png?v=5`; } };
 const ROSE = { x: 880, y: 1375, r: 84 };
 
 /* a few background workers draw the land: what you are looking at first, then the rest */
@@ -135,23 +145,23 @@ function hire() {
 
 /* soundings: the real distance to the nearest land, printed as chart depths */
 const depths = [];
-for (let y = 30; y < H; y += 62) for (let x = 24; x < W; x += 66) {
+for (let y = 30 - 62 * 3; y < H + 190; y += 62) for (let x = 24 - 66 * 26; x < W + 66 * 24; x += 66) {
   const X = x + (hash(x, y) - .5) * 40, Y = y + (hash(y, x) - .5) * 36;
   const far = Math.min(...P.map(p => Math.hypot(p.x - X, p.y - Y) - p.r));
-  if (far > 48 && Math.hypot(X - ROSE.x, Y - ROSE.y) > ROSE.r + 18 && (Math.abs(X - 845) > 125 || Math.abs(Y - 150) > 32) && beasts.every(b => Math.abs(b.x - X) > 90 || Math.abs(b.y - 25 - Y) > 75)) depths.push([X, Y, Math.round(far / 3)]);
+  if (far > 48 && Math.hypot(X - ROSE.x, Y - ROSE.y) > ROSE.r + 18 && (Math.abs(X - 845) > 125 || Math.abs(Y - 150) > 32) && beasts.every(b => Math.abs(b.x - X) > 90 || Math.abs(b.y - 25 - Y) > 75)) depths.push([X, Y, Math.round(far / 3), MARGIN.find(b => { const w = SEA[b.kind][0] * b.s; return Math.abs(b.x - X) < w * .62 && Y < b.y + 70 && Y > b.y - w * (b.kind === 'tower' ? 3 : .75); })]);
 }
 
 /* ---- drawing ---- */
 const cv = $('chart'), g = cv.getContext('2d');
 const cam = { x: W / 2, y: H / 2, z: .4 };
-let vw = 0, vh = 0, dpr = 1, awake = false, flight = null, boat = null, lastT = 0, voyage = null, ship = null;
+let tide = 0, vw = 0, vh = 0, dpr = 1, awake = false, flight = null, boat = null, lastT = 0, voyage = null, ship = null;
 const fit = () => Math.min(vw / W, vh / H);
 const sx = x => (x - cam.x) * cam.z + vw / 2, sy = y => (y - cam.y) * cam.z + vh / 2;
 const wake = () => { if (!awake) { awake = true; lastT = 0; requestAnimationFrame(frame); } };
 const along = ([a, c, b], t) => ({ x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * c.x + t * t * b.x, y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * c.y + t * t * b.y });
 
 function frame(now) {
-  const dt = lastT ? Math.min(50, now - lastT) : 16; lastT = now;
+  const dt = lastT ? Math.min(50, now - lastT) : 16; lastT = now; tide += dt / 1000;
   let busy = false;
   if (flight) {
     const t = Math.min(1, (now - flight.t0) / flight.ms), e = t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -173,6 +183,11 @@ function frame(now) {
     const want = now < b.until || (ship && Math.hypot(ship.x - b.x, ship.y - b.y) < 175) ? 1 : 0;
     b.up += Math.max(-dt / 700, Math.min(dt / 900, want - b.up)); if (b.up > 0 || want) busy = true;
   }
+  let slow = false;                       // the outer creatures move gently, so fewer frames will do
+  if (wide()) for (const b of MARGIN) {
+    if (calm.matches) { b.up = 1; continue; }
+    const want = now < b.until ? 1 : 0; b.up += Math.max(-dt / 1100, Math.min(dt / 1300, want - b.up)); if (b.up > 0 || want) slow = true;
+  }
   P.forEach((_, i) => {
     if (!tile[i]) return;                  // its land is still being drawn
     const v = teaser || visited.has(i) ? 1 : 0;
@@ -182,7 +197,9 @@ function frame(now) {
   const label = here >= 0 && !travelling && !$('sheet').classList.contains('open') && zoomedOut() ? 'My ship' : 'Known world';
   if ($('worldBtn').textContent !== label) $('worldBtn').textContent = label;
   draw();
-  if (busy || flight) requestAnimationFrame(frame); else awake = false;
+  if (busy || flight) requestAnimationFrame(frame);
+  else if (slow) setTimeout(() => requestAnimationFrame(frame), 30);
+  else awake = false;
 }
 
 function draw() {
@@ -190,9 +207,11 @@ function draw() {
   g.fillStyle = '#dfecef'; g.fillRect(0, 0, vw, vh);
   const z = cam.z;
   rose(z); if (!teaser) dragons(z);
-  if (z > .5) {
-    g.fillStyle = 'rgba(23,56,74,.34)'; g.font = `italic 400 ${Math.min(15, 12 * z + 2)}px "Alegreya Sans", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (const [x, y, d] of depths) { const X = sx(x), Y = sy(y); if (X > -20 && X < vw + 20 && Y > -20 && Y < vh + 20) g.fillText(d, X, Y); }
+  if (wide()) openSea(z);
+  if (z > (wide() ? .4 : .5)) {
+    g.fillStyle = 'rgba(23,56,74,.34)'; g.font = `italic 400 ${Math.max(8, Math.min(15, 12 * z + 2))}px "Alegreya Sans", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const [x, y, d, m] of depths) { const X = sx(x), Y = sy(y); g.globalAlpha = m ? 1 - m.up : 1; if (X > -20 && X < vw + 20 && Y > -20 && Y < vh + 20) g.fillText(d, X, Y); }
+    g.globalAlpha = 1;
   }
   const onScreen = (p, m) => { const X = sx(p.x), Y = sy(p.y); return X > -m && X < vw + m && Y > -m && Y < vh + m; };
   P.forEach((p, i) => {
@@ -266,7 +285,7 @@ function scroll(text, X, Y, n) {
 }
 /* the compass rose, with its bearings running out across the whole sea as on a portolan chart */
 function rose(z) {
-  const X = sx(ROSE.x), Y = sy(ROSE.y), R = ROSE.r * z, far = 2400 * z;
+  const X = sx(ROSE.x), Y = sy(ROSE.y), R = ROSE.r * z, far = 4200 * z;
   g.strokeStyle = 'rgba(23,56,74,.10)'; g.lineWidth = 1; g.beginPath();
   for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16; g.moveTo(X + Math.cos(a) * R, Y + Math.sin(a) * R); g.lineTo(X + Math.cos(a) * far, Y + Math.sin(a) * far); }
   g.stroke();
@@ -287,9 +306,12 @@ function rose(z) {
   g.restore();
 }
 
+function openSea(z) {
+  for (const b of MARGIN) if (b.up > .01) { const w = SEA[b.kind][0] * b.s * z; if (sx(b.x) > -w && sx(b.x) < vw + w) beast(b, z); }
+}
 function beast(b, z) {
   const [w, line, , im] = SEA[b.kind]; if (!im.complete || !im.naturalWidth) return;
-  const t = calm.matches ? b.beat : performance.now() / 1000 + b.beat, k = teaser ? Math.max(.3, z) : Math.max(.55, z), up = b.up * b.up * (3 - 2 * b.up), h = w * im.naturalHeight / im.naturalWidth;
+  const t = calm.matches ? b.beat : (b.s ? tide : performance.now() / 1000) + b.beat, k = b.s ? z * b.s : teaser ? Math.max(.3, z) : Math.max(.55, z), up = b.up * b.up * (3 - 2 * b.up), h = w * im.naturalHeight / im.naturalWidth;
   g.save(); g.translate(sx(b.x), sy(b.y) + 20 * k); g.scale(k, k); g.lineCap = 'round';
   // everything below the waterline is cut off, so sinking looks like ducking under
   g.save(); g.beginPath(); g.moveTo(-w, -h * 1.4); g.lineTo(w, -h * 1.4); for (let x = w; x >= -w; x -= 6) g.lineTo(x, Math.sin(x / 8 + t * 2) * 1.8); g.closePath(); g.clip();
@@ -385,19 +407,24 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
 const ext = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`;
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>';
 
+const enlarge = big => { const v = $('sVideo'); v.classList.toggle('big', big); const b = v.querySelector('.size'); if (b) b.textContent = big ? 'Back to the sidebar' : 'Make the video bigger'; };
 function openSheet(i) {
   const p = P[i], el = $('sheet');
   el.style.setProperty('--land', p.mean);
   const isleName = ISLES[p.island].name, album = p.album.replace(/ - EP$/, '');
   $('sIsle').textContent = isleName; $('sVibe').textContent = ISLES[p.island].vibe || '';
-  $('sAlbum').innerHTML = `<b>${esc(album)}</b> by ${esc(p.artist)} is on ${esc(isleName)}.`;
+  $('sAlbum').innerHTML = `<b>${esc(album)}</b> by ${esc(p.artist)}`;
   $('sNote').textContent = p.note || ''; $('sNote').hidden = !p.note;
-  /* the cover is the play button; the video takes its place once you press it */
-  const v = $('sVideo'), cover = `<img src="art/${p.id}.jpg" alt="Cover of ${esc(p.album)}" width="132" height="132">`; v.innerHTML = p.yt ? '' : cover;
+  /* the cover is the play button. On a wide screen the video opens large over the map and can be
+     sent back to the card; it is only ever moved with CSS, so it never stops playing */
+  const v = $('sVideo'); v.classList.remove('big'); const cover = `<img src="art/${p.id}.jpg" alt="Cover of ${esc(p.album)}" width="132" height="132">`; v.innerHTML = p.yt ? '' : cover;
   if (p.yt) {
     const b = document.createElement('button');
     b.innerHTML = `<span class="sleeve">${cover}<i>${PLAY}</i></span><span><b>Favorite track: click to play</b><em>${esc(p.song)}</em></span>`;
-    b.onclick = () => { v.innerHTML = `<p><b>Favorite track:</b> ${esc(p.song)}</p><iframe src="https://www.youtube-nocookie.com/embed/${p.yt}?autoplay=1&playsinline=1&rel=0" title="${esc(p.song)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; };
+    b.onclick = () => {
+      v.innerHTML = `<div class="playing">${cover}<span><b>Now playing</b><em>${esc(p.song)}</em></span></div><p><b>Favorite track:</b> ${esc(p.song)}</p><div class="screen"><iframe src="https://www.youtube-nocookie.com/embed/${p.yt}?autoplay=1&playsinline=1&rel=0" title="${esc(p.song)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><button class="plain size"></button></div>`;
+      v.querySelector('.size').onclick = () => enlarge(!v.classList.contains('big')); enlarge(wide());
+    };
     v.append(b);
   }
   $('sLinks').innerHTML = [p.bandcamp && ext(p.bandcamp, 'Support the artist on Bandcamp').replace('<a ', '<a class="support" '), p.apple && ext(p.apple, 'Apple Music'), ext(p.spotify || `https://open.spotify.com/search/${encodeURIComponent(p.artist + ' ' + p.album.replace(/ - EP$/, ''))}`, 'Spotify'), p.yt && ext(`https://www.youtube.com/watch?v=${p.yt}`, 'YouTube')].filter(Boolean).join('');
@@ -439,7 +466,7 @@ const needle = heads => `<svg viewBox="-84 -84 168 168" aria-hidden="true"><circ
   return `<g transform="rotate(${o * 45 + 90})" class="${on}"><path class="dark" d="M0 0L${-w} ${-w * 1.15}L0 ${-len}Z"/><path d="M0 0L${w} ${-w * 1.15}L0 ${-len}Z"/></g>`; }).join('')}<circle r="4"/><text y="-71">N</text></svg>`;
 function closeSheet(dock = true) {
   const el = $('sheet'); if (!el.classList.contains('open')) { if (dock) $('dock').hidden = false; return; }
-  el.classList.remove('open'); el.inert = true; $('sVideo').innerHTML = ''; $('dock').hidden = !dock;
+  el.classList.remove('open'); el.inert = true; $('sVideo').innerHTML = ''; $('sVideo').classList.remove('big'); $('dock').hidden = !dock;
   if (dock && news) { say(news); news = ''; }
   if (dock) { $('driftBtn').focus({ preventScroll: true }); if (here >= 0 && !wide()) fly(P[here].x, P[here].y, Math.min(cam.z, 1.05), { ms: 600 }); }
 }
@@ -471,7 +498,8 @@ cv.addEventListener('wheel', e => { e.preventDefault(); if (travelling) return; 
 function tap(x, y) {
   let hit = -1, best = 34;
   P.forEach((p, i) => { const d = Math.hypot(sx(p.x) - x, sy(p.y) - y); if (d < best) { best = d; hit = i; } });
-  const b = beasts.find(b => b.up > .3 && Math.hypot(sx(b.x) - x, sy(b.y) - 25 * cam.z - y) < 65 * Math.max(.5, cam.z));
+  const far = wide() && MARGIN.find(b => { const w = SEA[b.kind][0] * b.s * cam.z; return b.up > .3 && Math.abs(sx(b.x) - x) < w / 2 && Math.abs(sy(b.y) - w * .25 - y) < w * .45; });
+  const b = far || beasts.find(b => b.up > .3 && Math.hypot(sx(b.x) - x, sy(b.y) - 25 * cam.z - y) < 65 * Math.max(.5, cam.z));
   if (hit >= 0) travel(hit); else if (b) { say(SEA[b.kind][2]); b.until = performance.now() + 4200; wake(); } else if ($('sheet').classList.contains('open')) closeSheet();
 }
 
@@ -509,10 +537,10 @@ $('resetBtn').onclick = () => {
   if (!sure && visited.size) { b.textContent = 'Tap again to erase your voyage'; sure = setTimeout(calmDown, 4000); return; }
   try { localStorage.removeItem(KEY); } catch (e) {} location.reload();
 };
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('menu').open && $('sheet').classList.contains('open')) closeSheet(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('menu').open && $('sheet').classList.contains('open')) { if ($('sVideo').classList.contains('big')) enlarge(false); else closeSheet(); } });
 
 /* ---- start ---- */
-function size() { vw = innerWidth; vh = innerHeight; dpr = Math.min(2, devicePixelRatio || 1); cv.width = vw * dpr; cv.height = vh * dpr; bounds(); wake(); }
+function size() { vw = innerWidth; vh = innerHeight; dpr = Math.min(2, devicePixelRatio || 1); cv.width = vw * dpr; cv.height = vh * dpr; fetchSea(); bounds(); wake(); }
 addEventListener('resize', size);
 $('title').textContent = title; $('year').textContent = year; document.title = `${title} ${year}`;
 $('lede').textContent = `An unranked voyage of my favorite music releases of ${year}. Set sail!`;
@@ -525,9 +553,19 @@ else {
   cam.z = Math.min((wide() ? vw - box.right : vw) / (W * .96), free / (H * .99)); cam.x = W / 2 - (wide() ? box.right / 2 / cam.z : 0); cam.y = H * .5 + (vh - free) / 2 / cam.z;
 }
 for (let k = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1)); k--;) hire();
+/* one of the outer creatures comes up somewhere in view, unless its twin is already among the islands */
+function surface() {
+  if (document.hidden || calm.matches || !wide() || $('menu').open || $('lists').open) return;
+  const box = $('intro').getBoundingClientRect(), right = vw - ($('sheet').classList.contains('open') ? 416 : 0);
+  const near = MARGIN.filter(b => { const X = sx(b.x), Y = sy(b.y), w = SEA[b.kind][0] * b.s * cam.z / 2; return b.up === 0 && b !== surface.last && X > w * .7 && X < right - w * .7 && Y > 60 && Y < vh - 20 && !(teaser && X - w < box.right && Y > box.top) && !beasts.some(o => o.up > 0 && o.kind === b.kind); });
+  if (!near.length) return;
+  const b = surface.last = near[Math.floor(Math.random() * near.length)]; b.until = performance.now() + 6500 + Math.random() * 4000; wake();
+}
+for (const t of [300, 900, 1700]) setTimeout(surface, t);
+setInterval(surface, 2600);
 setInterval(() => {                       // an idle sea still has things in it
   if (document.hidden || calm.matches || travelling || $('menu').open || ($('sheet').classList.contains('open') && !wide())) return;
-  const near = beasts.filter(b => b.up === 0 && sx(b.x) > 30 && sx(b.x) < vw - 30 && sy(b.y) > 60 && sy(b.y) < vh - 60); if (!near.length) return;
+  const near = beasts.filter(b => b.up === 0 && !(wide() && MARGIN.some(m => m.up > 0 && m.kind === b.kind)) && sx(b.x) > 30 && sx(b.x) < vw - 30 && sy(b.y) > 60 && sy(b.y) < vh - 60); if (!near.length) return;
   near[Math.floor(Math.random() * near.length)].until = performance.now() + 4800; wake();
 }, 4200);
 wake(); for (const face of ['italic 20px "IM Fell English"', 'italic 400 14px "Alegreya Sans"', 'italic 500 14px "Alegreya Sans"', '800 18px "Alegreya Sans"']) document.fonts?.load(face).then(wake, () => {});   // a canvas won't fetch these itself document.fonts?.ready.then(wake);

@@ -44,7 +44,7 @@ h1 #year { font-weight: 400; font-style: italic; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 68dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); border-top: 6px solid var(--land, var(--ink)); padding: 0 1.25rem; transform: translateY(105%); visibility: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility .45s; }
 .sheet.open { transform: none; visibility: visible; }
 /* the helm stays put while the rest of the card scrolls, so you always know where you are */
-.helm { position: sticky; top: 0; z-index: 2; background: var(--paper); margin: 0 -1.25rem 1rem; padding: .7rem 1.25rem .8rem; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; align-items: start; }
+.helm { position: sticky; top: 0; z-index: 2; background: var(--paper); margin: 0 -1.25rem 1rem; padding: 1rem 1.25rem .8rem; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; align-items: start; }
 .isle { font-weight: 500; font-size: 1.25rem; line-height: 1.9; }
 .scroll { position: relative; display: inline-block; margin-left: .4em; padding: .05em .65em; background: #f6efd9; border: solid var(--ink); border-width: 1.5px 0; font-weight: 800; font-size: 1.5625rem; line-height: 1.3; white-space: nowrap; }
 .scroll::before, .scroll::after { content: ""; position: absolute; top: -.16em; bottom: -.16em; width: .42em; background: #f6efd9; border: 1.5px solid var(--ink); border-radius: 50% / .16em; }
@@ -52,12 +52,13 @@ h1 #year { font-weight: 400; font-style: italic; }
 .vibe { grid-column: 1 / -1; font-size: 1.125rem; font-style: italic; line-height: 1.25; margin-top: .3rem; }
 .shut { width: 44px; height: 44px; margin-right: -.6rem; border: 0; background: none; display: grid; place-items: center; }
 .helm svg, .next i svg, .quick svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.keep { margin: 1.4rem 0 .3rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
 .where { font-size: 1.3125rem; line-height: 1.25; overflow-wrap: anywhere; text-wrap: pretty; max-width: 36rem; }
 .where b { font-weight: 800; }
 .note { margin: .8rem 0 0; font-size: 1.1875rem; font-style: italic; max-width: 36rem; }
 /* one picture, not two: the cover plays the song */
 .track { margin: 1rem 0 .6rem; max-width: 36rem; }
-.track button { width: 100%; border: 0; background: none; padding: 0; display: flex; gap: 1.1rem; align-items: center; text-align: left; }
+.track button:not(.size) { width: 100%; border: 0; background: none; padding: 0; display: flex; gap: 1.1rem; align-items: center; text-align: left; }
 .track img { display: block; width: 132px; height: 132px; border-radius: 4px; background: var(--sea); }
 .sleeve { position: relative; flex: none; }
 .sleeve i { position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; border-radius: 50%; background: var(--guide); color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 3px var(--paper); transition: transform .2s; }
@@ -65,10 +66,12 @@ h1 #year { font-weight: 400; font-style: italic; }
 .sleeve svg { width: 22px; height: 22px; margin-left: 4px; fill: currentColor; }
 .track b { display: block; font-weight: 800; line-height: 1.2; }
 .track em { display: block; margin-top: .3rem; font-style: normal; font-size: 1.1875rem; line-height: 1.2; color: var(--soft); overflow-wrap: anywhere; }
+.playing { display: none; gap: 1.1rem; align-items: center; }
+.size { display: none; margin-top: .6rem; }
 .track p { margin-bottom: .5rem; } .track p b { display: inline; }
 .track iframe { width: 100%; aspect-ratio: 16/9; border: 0; border-radius: 4px; display: block; background: var(--ink); }
 /* next moves: after the links, and within thumb's reach at the foot of the card until you scroll to them */
-.quick { position: sticky; bottom: 0; z-index: 1; margin: 0 -1.25rem 1rem; padding: .6rem 1.25rem max(.6rem, env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.quick { position: sticky; bottom: 0; z-index: 1; margin: 0 -1.25rem 1rem; padding: .6rem 1.25rem max(.6rem, env(safe-area-inset-bottom)); background: var(--paper); display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .quick button { min-height: 46px; padding: .25rem .6rem; border: 1.5px solid var(--line); border-radius: 6px; background: var(--paper); display: flex; gap: .5rem; align-items: center; text-align: left; line-height: 1.12; min-width: 0; }
 .quick i { flex: none; color: var(--guide); display: grid; }
 .quick span { min-width: 0; }
@@ -103,6 +106,9 @@ a.plain { display: inline-flex; align-items: center; min-height: 48px; color: va
 #players iframe { width: 100%; border: 0; border-radius: 10px; display: block; background: var(--sea); }
 
 @media (min-width: 760px) {
+  .track .size { display: inline-block; }
+  .big .playing { display: flex; } .big p { display: none; }
+  .big .screen { position: fixed; z-index: 5; top: 50%; left: calc((100vw - 26rem) / 2); transform: translate(-50%, -50%); width: min(100vw - 26rem - 48px, (100vh - 140px) * 16 / 9); padding: 10px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 8px; text-align: right; }
   .intro { right: auto; width: 27rem; bottom: 24px; left: 24px; border: 1.5px solid var(--ink); border-radius: 8px; padding-bottom: 1.75rem; }
   h1 { font-size: 3.5rem; }
   .sheet { left: auto; top: 0; width: 26rem; max-height: none; border-top: 0; border-left: 6px solid var(--land, var(--ink)); transform: translateX(105%); }
@@ -117,4 +123,4 @@ a.plain { display: inline-flex; align-items: center; min-height: 48px; color: va
 .top .quiet { border-color: transparent; background: rgb(251 252 250 / .7); color: var(--soft); }
 .top .count { margin-left: auto; white-space: nowrap; }
 /* with a card open on a phone there is only a strip of map, so the buttons share one line */
-@media (max-width: 759px) { body:has(.sheet.open) .stack { flex-direction: row; } body:has(.sheet.open) .quiet { display: none; } }
+@media (max-width: 759px) { body:has(.sheet.open) .stack { flex-direction: row; } body:has(.sheet.open) .quiet { display: none; } .quick { box-shadow: 0 -1px 0 var(--line); } }
