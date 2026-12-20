@@ -101,7 +101,7 @@ routes.forEach(r => { r.pts = sail(r.a, r.b); });
 const measure = pts => { let t = 0; return pts.map((p, i) => t += i ? Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0); };
 
 /* ---- monsters: they surface when a ship comes near, and now and then for no reason ---- */
-const beasts = [['boar', 735, 945], ['narwhal', 600, 250], ['whale', 400, 590], ['tower', 72, 870], ['skate', 165, 765], ['fang', 690, 1385], ['spout', 930, 672], ['horse', 320, 1265]]
+const beasts = [['boar', 735, 945], ['narwhal', 600, 250], ['whale', 400, 590], ['tower', 72, 870], ['skate', 165, 765], ['fang', 690, 1385], ['spout', 470, 1370], ['horse', 320, 1265]]
   .map(([kind, x, y], i) => ({ kind, x, y, up: 0, until: 0, beat: i * 1.7, flip: kind === 'spout' || kind === 'horse' ? -1 : 1 }));
 /* engravings cut from two Ortelius maps (see sea/SOURCES.md): width on the map, how far down the
    picture the waterline falls, and what the map's own key says about each one, in short */

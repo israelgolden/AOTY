@@ -99,16 +99,6 @@
   "ytTitle": "Lambchop - Weakened (Official Audio)",
   "ytBy": "Lambchop"
  },
- "shabason": {
-  "apple": "https://music.apple.com/us/album/four-days-in-june/1884589612",
-  "date": "2026-06-12",
-  "mins": 51,
-  "songOk": true,
-  "sw": "f7f8f3f5f4f1f2f1eef2f1eef3f2eef3f2eef8f7f3f7f8f3f7f8f3f8f9f4f9f8f4f8f9f4f8f8f3f4f3efeeedeaefefebefedeaf0efecf8f7f3f8f7f3f8f7f3f8f9f4f7f8f3f8f9f4f8f7f3f8f7f3f8f7f3f8f7f3f7f6f2f7f6f2f8f7f3f8f7f3f8f7f3f8f9f4f8f9f4f7f8f3f8f8f4eeedebe9e8e5edebe9ecede9f8f7f3f8f7f3f8f7f3f7f8f3f7f8f3f7f8f3f8f9f4f8f7f3f9f8f4f9f8f4f8f8f4f6f8f2f8f7f3f8f7f3f8f7f3f8f8f4f7f8f3f7f8f3f8f9f4f8f7f3f7f6f2f6f5f1f8f8f3f5f6f1f4f4f0f7f7f2f8f7f3f8f8f6f8faf6f8f9f6f8f9f4f8f7f3f8f7f3f8f7f3f8f7f3f7f8f3f7f7f2f7f8f3f8f8f5f8f6e8f7f4e2f7f4e4f8f9f4f8f7f3f8f7f3f8f7f3f8f7f3f8f7f3f8f7f3f8f7f5f7eccaf4d993f3d689f6e5a9f8f8f3f8f7f3f7f8f3f8f7f3f8f7f3f7f8f3f8f7f3f8f8f3f4e1a8e4852be9962ef5e5a6f8f7eff8f7f3f7f8f3f8f7f3f8f7f3f7f8f3f8f7f3f7f7f2f5e9b8ebb565edbb64f4e7b1f8f6ecf8f7f3f7f8f3f8f7f3f8f7f3f7f8f3f8f7f3f7f8f5f6f0d9f7f0c9f6f1d0f6f4e7f8f9f4f8f7f3f8f7f3f8f7f3f8f7f3f8f7f3f8f7f3f8f7f3f7f7f3f7f7f3f7f8f4f7f9f5f8f9f4",
-  "yt": "u4ES5aFpYr8",
-  "ytTitle": "Begin Again",
-  "ytBy": "Shabason & Krgovich - Topic"
- },
  "sml": {
   "apple": "https://music.apple.com/us/album/spontaneous-music-live/1892919451",
   "date": "2026-06-26",
@@ -320,5 +310,17 @@
   "yt": "H-gMpKXHpIM",
   "ytTitle": "The Avalanches - Every Single Weekend ft. Jamie xx",
   "ytBy": "TheAvalanchesVEVO"
+ },
+ "westside": {
+  "apple": "https://music.apple.com/us/album/it-goes-on/6767652034",
+  "date": "2026-08-21",
+  "mins": 35,
+  "songOk": false,
+  "sw": "99b2d39cb3d6a3b7d7aabedca4b7d7bbb3b4c6aa95c3ac9dc6b5abc8b5aca3b2ce99b1d3aabeddadbfdeb4c3e0bac7e1bdc6e0c8bebbcdb4a0cdbaaaccbbb2cab8aeaebbd6a8badcc5cee7c8cde1c6b6b6c5b1aec8c6d2cdc0bdcdb4a1cfbaaccfbdb4cdbbb3c0c8deb9c8e3c7d1e9cacde0cab1a9c9ab9ccbc5ccd2c8c4d3bca7d5c3b4d3c1b7d4c3bacfd3e5cfd5eacbd4eacaccdfc5ada2c9ad9bccc8ced2c8c3d6bda6d2bfb0d0c0b6d2c1b7c4cadcc2cadfa19eaaaa9da0917a6c896f63a49697bfb3aec7b3a4bdab9fc3b3a9c3b1a990777a70686b5b5648635d4e66604e665a4b887771a196908680716a6a5976785e7e7b68685d484d4f365f6f426472486074416b6947988e76888a626d7f44677b4062753c5a6c364f632e43562660714361724060703e5f673c60673a6c78416e7c46727c4d6f794e6f78516b7452666d514f5d3356633a636d46717756777c5e797e607379596d75516670485864384958294453247775677c7b6a707459626a47576137505d2e4b5c2848582343541e42521f3e4e1f3d4c1f4e5c304d5c294a5a23515f255461294d5e274a5b2348591e42521c3e501c3c4e1c394b1a",
+  "ytGuess": {
+   "yt": "MxxodMXmcIs",
+   "ytTitle": "Westside Cowboy: Pin Up Boys | The Tonight Show Starring Jimmy Fallon",
+   "ytBy": "The Tonight Show Starring Jimmy Fallon"
+  }
  }
 }

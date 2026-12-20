@@ -7,11 +7,10 @@
   "fog": {"name": "Fog Bank", "vibe": "Hazy, nocturnal, beach bummers"},
   "dusk": {"name": "Ether Island", "vibe": "Atmospheric, electronic explorations"},
   "songs": {"name": "Cape Confessional", "vibe": "A land of big feelings"},
-  "porch": {"name": "The Indies", "vibe": "Indie boy island"},
-  "ritmo": {"name": "Pocket Atoll", "vibe": "Nu jazz delights"},
+  "porch": {"name": "Indie Atoll", "vibe": "Indie boy island"},
+  "ritmo": {"name": "Pocket Harbor", "vibe": "Nu jazz delights"},
   "isles": {"name": "Wyrd Sound", "vibe": "Weird music from the British Isles"},
   "ep": {"name": "Extended Keys", "vibe": "A tiny key for worthy EPs"},
-  "skyscraper": {"name": "Skyscraper Rock", "vibe": "Nirosta Steel's preserved moment in time"},
   "houyhnhnm": {"name": "Houyhnhnm Island", "vibe": "Intelligent, hyper-rational horses"}
  },
  "places": [
@@ -20,7 +19,7 @@
   {"id": "underscores", "artist": "underscores", "album": "U", "song": "Music", "island": "pop", "x": 725, "y": 440, "spotify": "https://open.spotify.com/album/1qSS0T6Ffrb3rFVpizzOuk", "bandcamp": "https://underscores.bandcamp.com/album/u"},
   {"id": "harle", "artist": "Danny L Harle", "album": "Cerulean", "song": "Azimuth", "island": "pop", "x": 830, "y": 480, "yt": "ctt6PAiJVLY", "bandcamp": "https://dannylharle.bandcamp.com/album/cerulean"},
   {"id": "avalanches", "artist": "The Avalanches", "album": "No Bad Memories", "song": "Every Single Weekend", "lookup": 6794202148, "island": "pop", "x": 790, "y": 595, "yt": "H-gMpKXHpIM"},
-  {"id": "denzel", "artist": "Denzel Curry & Kenny Beats", "album": "ii", "song": "COLD NIGHT IN HELL", "island": "pop", "x": 912, "y": 425, "yt": "JaPgqM_2h6Q", "bandcamp": "https://denzelcurrymusic.bandcamp.com/album/ii"},
+  {"id": "denzel", "artist": "Denzel Curry & Kenny Beats", "album": "ii", "song": "GONE FISHING", "island": "pop", "x": 912, "y": 425, "yt": "rZlDB7qHz0Q", "bandcamp": "https://denzelcurrymusic.bandcamp.com/album/ii"},
   {"id": "mariabc", "artist": "Maria BC", "album": "Marathon", "song": "Night & Day", "island": "fog", "x": 195, "y": 375, "bandcamp": "https://mariabc.bandcamp.com/album/marathon"},
   {"id": "helen", "artist": "Helen", "album": "Linda's Head", "song": "Dead shark II", "island": "fog", "x": 130, "y": 480, "bandcamp": "https://grouper.bandcamp.com/album/lindas-head"},
   {"id": "fine", "artist": "Fine", "album": "Jazz dreams", "song": "Goodbye Brain", "island": "fog", "x": 245, "y": 480, "spotify": "https://open.spotify.com/album/04vD00822fgNjeKsJTldbT", "bandcamp": "https://finefinefinefine.bandcamp.com/album/jazz-dreams"},
@@ -37,7 +36,7 @@
   {"id": "morby", "artist": "Kevin Morby", "album": "Little Wide Open", "song": "Die Young", "island": "porch", "x": 250, "y": 950, "yt": "wK5fD0ASbq0", "bandcamp": "https://kevinmorby.bandcamp.com/album/little-wide-open"},
   {"id": "bpb", "artist": "Bonnie \"Prince\" Billy", "album": "We Are Together Again", "song": "Life is Scary Horses", "island": "porch", "x": 145, "y": 1020, "bandcamp": "https://bonnieprincebilly.bandcamp.com/album/we-are-together-again"},
   {"id": "fussell", "artist": "Jake Xerxes Fussell", "album": "The Old Beloved Path", "song": "No 1", "island": "porch", "x": 190, "y": 1125, "bandcamp": "https://jakexerxesfussell.bandcamp.com/album/the-old-beloved-path"},
-  {"id": "shabason", "artist": "Shabason & Krgovich", "album": "Four Days in June", "song": "Begin Again", "island": "porch", "x": 360, "y": 1030, "bandcamp": "https://shabasonandkrgovich.bandcamp.com/album/four-days-in-june"},
+  {"id": "westside", "artist": "Westside Cowboy", "album": "It Goes On", "song": "Pin Up Boys (live on The Tonight Show)", "lookup": 6767652034, "island": "porch", "x": 360, "y": 1030, "spotify": "https://open.spotify.com/album/3dWKCKeiWtxjDNPTbGCQTO", "yt": "MxxodMXmcIs", "bandcamp": "https://westsidecowboy.bandcamp.com/album/it-goes-on"},
   {"id": "sml", "artist": "SML", "album": "Spontaneous Music Live", "song": "The Drums", "island": "ritmo", "x": 700, "y": 1105, "bandcamp": "https://intlanthem.bandcamp.com/album/spontaneous-music-live"},
   {"id": "johnson", "artist": "Josh Johnson", "album": "Animative", "song": "Jazz Chord Possession", "island": "ritmo", "x": 810, "y": 1065, "yt": "JNPHhkgHmZk", "bandcamp": "https://intlanthem.bandcamp.com/album/animative"},
   {"id": "fabiano", "artist": "Fabiano do Nascimento & Vittor Santos e Orquestra", "album": "Vila", "song": "O Tempo (Foi O Meu Mestre)", "island": "ritmo", "x": 590, "y": 1160, "bandcamp": "https://fabianodonascimento.bandcamp.com/album/vila"},
@@ -45,8 +44,8 @@
   {"id": "henogledd", "artist": "Hen Ogledd", "album": "DISCOMBOBULATED", "song": "Scales will fall", "island": "isles", "x": 535, "y": 125, "bandcamp": "https://henogledd.bandcamp.com/album/discombobulated"},
   {"id": "tracy", "artist": "Portraits Of Tracy", "album": "Q: From Where Do Our Primal Instincts Originate? A: MTV! - EP", "song": "Royal Courts (Great Misfortune)", "island": "ep", "x": 870, "y": 780, "lookup": 6782981535, "spotify": "https://open.spotify.com/album/5TIQ4cukqmnsi2hzVhwlO0", "bandcamp": "https://portraitsoftracy.bandcamp.com/album/q-from-where-do-our-primal-instincts-originate-a-mtv"},
   {"id": "katz", "artist": "KatzPascale", "album": "ELEGY - EP", "song": "SPILL YOUR TIME", "island": "ep", "x": 915, "y": 850, "yt": "yX5QWJzDz1g", "bandcamp": "https://katzpascale.bandcamp.com/album/elegy"},
-  {"id": "nirosta", "artist": "Nirosta Steel", "album": "MY SKYSCRAPER", "song": "BOSS TRIX (BENNY'S SONG)", "island": "skyscraper", "x": 455, "y": 1370, "yt": "b21KKM3T-1s", "bandcamp": "https://ulyssa.bandcamp.com/album/my-skyscraper"},
+  {"id": "nirosta", "artist": "Nirosta Steel", "album": "MY SKYSCRAPER", "song": "BOSS TRIX (BENNY'S SONG)", "island": "pop", "x": 935, "y": 537, "yt": "b21KKM3T-1s", "bandcamp": "https://ulyssa.bandcamp.com/album/my-skyscraper"},
   {"id": "horselords", "artist": "Horse Lords", "album": "Demand to Be Taken to Heaven Alive!", "song": "Eureka 378-B/Brain of the Firm", "island": "houyhnhnm", "x": 175, "y": 1335, "bandcamp": "https://horselords.bandcamp.com/album/demand-to-be-taken-to-heaven-alive"}
  ],
- "crossings": [["mariabc", "stetson"], ["stetson", "boc"], ["henogledd", "slayyyter"], ["fine", "boc"], ["degroot", "underscores"], ["degroot", "at"], ["helen", "morby"], ["fine", "cameron"], ["olivia", "avalanches"], ["avalanches", "tracy"], ["rostam", "tracy"], ["katz", "johnson"], ["cameron", "shabason"], ["shabason", "fabiano"], ["starmoles", "sml"], ["nirosta", "fabiano"], ["fussell", "horselords"], ["horselords", "nirosta"]]
+ "crossings": [["mariabc", "stetson"], ["stetson", "boc"], ["henogledd", "slayyyter"], ["fine", "boc"], ["degroot", "underscores"], ["degroot", "at"], ["helen", "morby"], ["fine", "cameron"], ["olivia", "avalanches"], ["avalanches", "tracy"], ["rostam", "tracy"], ["katz", "johnson"], ["cameron", "westside"], ["westside", "fabiano"], ["starmoles", "sml"], ["fussell", "horselords"], ["horselords", "fabiano"]]
 }
